@@ -157,8 +157,8 @@
 
   function launchConfetti(winnerMark) {
     const colors = winnerMark === MARK_X
-      ? ['#38bdf8', '#7dd3fc', '#4ade80', '#facc15', '#ffffff']
-      : ['#fb7185', '#fda4af', '#4ade80', '#facc15', '#ffffff'];
+      ? ['#D92D20', '#F97066', '#15803D', '#B54708', '#141413']
+      : ['#155EEF', '#528BFF', '#15803D', '#B54708', '#141413'];
     confettiParticles = Array.from({ length: 70 }, () => ({
       x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
       y: confettiCanvas.height * 0.3,

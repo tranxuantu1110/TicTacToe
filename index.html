@@ -1,182 +1,171 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-type="software" data-radius="soft" data-buttons="solid">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trợ Lý Caro 15×15 — Gợi Ý Thắng 100%</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="description" content="Trợ lý phân tích cờ Caro 15×15 theo thuật toán VCF, VCT và PVS — gợi ý nước đi tối ưu theo từng lượt." />
+  <title>Trợ lý Caro 15×15</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <div class="app">
-    <header class="header">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="skip-link" href="#board-main">Chuyển đến bàn cờ</a>
+
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <span class="logo-x">X</span><span class="logo-o">O</span>
-        </div>
-        <div>
-          <h1>Trợ Lý Caro 15×15</h1>
-          <p class="subtitle">Phân tích VCF / VCT — Gợi ý nước đi tối ưu</p>
+        <span class="brand-mark" aria-hidden="true">
+          <span class="mark-x-glyph">X</span><span class="mark-o-glyph">O</span>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-name">Trợ lý Caro 15×15</h1>
+          <span class="brand-meta">Phân tích VCF · VCT · PVS</span>
         </div>
       </div>
 
-      <div class="header-right">
-        <label class="toggle-chip" title="Hiện số thứ tự từng nước đi">
+      <div class="topbar-actions">
+        <label class="util-toggle" title="Hiện số thứ tự từng nước đi">
           <input type="checkbox" id="show-numbers-toggle" />
           <span>Hiện số nước</span>
         </label>
-        <button id="sound-toggle" class="icon-btn" type="button" aria-label="Bật/tắt âm thanh" title="Bật/tắt âm thanh">
-          <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="sound-toggle" class="btn-icon" type="button" aria-label="Bật hoặc tắt âm thanh" title="Bật/tắt âm thanh">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
-          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <line x1="23" y1="9" x2="17" y2="15"></line>
             <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
         </button>
       </div>
-    </header>
-
-    <div class="workspace">
-      <!-- Left: 15x15 Board with Coordinates -->
-      <main class="board-panel">
-        <div class="turn-banner" id="turn-banner" aria-live="polite">
-          <span class="status-dot" id="status-dot"></span>
-          <span id="status-text">Lượt của bạn (X) — Đang tính gợi ý...</span>
-          <span class="move-counter" id="move-counter">Nước: 0</span>
-        </div>
-
-        <div class="board-frame">
-          <div class="coord-corner" aria-hidden="true"></div>
-          <div id="col-headers" class="col-headers" aria-hidden="true"></div>
-          <div id="row-headers" class="row-headers" aria-hidden="true"></div>
-          <div id="board" class="board-15" role="grid" aria-label="Bàn cờ Caro 15x15"></div>
-        </div>
-      </main>
-
-      <!-- Right: Controls & Suggestion Analysis -->
-      <aside class="sidebar">
-        <!-- Suggestion Card -->
-        <section class="card suggestion-card" aria-label="Gợi ý nước đi">
-          <div class="card-header">
-            <h2 class="card-title">Gợi ý nước đi</h2>
-            <span id="verdict-badge" class="verdict-badge neutral">Sẵn sàng</span>
-          </div>
-
-          <div id="primary-hint-box" class="primary-hint-box">
-            <div class="hint-coord-block">
-              <span class="hint-coord-label">Nên đánh ô</span>
-              <span id="best-coord" class="hint-coord-value">H8</span>
-            </div>
-            <div class="hint-meta">
-              <p id="best-reason" class="hint-reason">Khai cuộc chiếm tâm bàn cờ (ưu thế tối đa)</p>
-              <p id="search-stats" class="hint-stats">VCF/VCT + Alpha-Beta</p>
-            </div>
-          </div>
-
-          <div id="top-moves-list" class="top-moves-list"></div>
-
-          <div class="hint-cta-row">
-            <button type="button" id="play-best-btn" class="btn btn-gold">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-              Đánh nước #1
-            </button>
-            <button type="button" id="analyze-btn" class="btn btn-secondary" title="Phân tích lại nước đi tốt nhất">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18h6"></path>
-                <path d="M10 22h4"></path>
-                <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
-              </svg>
-              Phân tích
-            </button>
-          </div>
-        </section>
-
-        <!-- Setup Card -->
-        <section class="card settings-card" aria-label="Cài đặt trợ lý">
-          <div class="control-group">
-            <span class="control-label">Cách nhập bàn cờ</span>
-            <div class="segmented" role="group" aria-label="Cách nhập">
-              <button type="button" class="seg-btn active" data-inputmode="alternate">Luân phiên (X → O)</button>
-              <button type="button" class="seg-btn" data-inputmode="manual">Tự đặt quân</button>
-            </div>
-          </div>
-
-          <!-- Alternate mode options -->
-          <div id="alternate-options" class="options-stack">
-            <div class="control-group">
-              <span class="control-label">Bạn cầm quân nào? (X luôn đi trước)</span>
-              <div class="segmented" role="group" aria-label="Quân của bạn">
-                <button type="button" class="seg-btn active" data-mymark="X">Tôi là X (Đi trước)</button>
-                <button type="button" class="seg-btn" data-mymark="O">Tôi là O (Đi sau)</button>
-              </div>
-            </div>
-            <label class="switch-row">
-              <span>Tự động gợi ý khi đến lượt tôi</span>
-              <input type="checkbox" id="auto-hint-toggle" checked />
-            </label>
-          </div>
-
-          <!-- Manual setup options -->
-          <div id="manual-options" class="options-stack hidden">
-            <div class="control-group">
-              <span class="control-label">Công cụ đặt quân</span>
-              <div class="segmented" role="group" aria-label="Công cụ đặt quân">
-                <button type="button" class="seg-btn active" data-tool="X">Đặt X</button>
-                <button type="button" class="seg-btn" data-tool="O">Đặt O</button>
-                <button type="button" class="seg-btn" data-tool="erase">Xóa ô</button>
-              </div>
-            </div>
-            <div class="control-group">
-              <span class="control-label">Gợi ý cho bên</span>
-              <div class="segmented" role="group" aria-label="Gợi ý cho bên">
-                <button type="button" class="seg-btn active" data-hintfor="X">Gợi ý cho X</button>
-                <button type="button" class="seg-btn" data-hintfor="O">Gợi ý cho O</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">Luật thắng 5 ô</span>
-            <div class="segmented" role="group" aria-label="Luật thắng">
-              <button type="button" class="seg-btn active" data-rule="freestyle">Caro tự do</button>
-              <button type="button" class="seg-btn" data-rule="block2">Chặn 2 đầu</button>
-            </div>
-          </div>
-
-          <div class="action-row">
-            <button type="button" id="undo-btn" class="btn btn-secondary" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 7v6h6"></path>
-                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
-              </svg>
-              Hoàn tác
-            </button>
-            <button type="button" id="reset-btn" class="btn btn-danger">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-                <path d="M21 3v5h-5"></path>
-              </svg>
-              Ván mới
-            </button>
-          </div>
-        </section>
-
-        <p class="guide-note">
-          <strong>Mẹo dùng nhanh:</strong> Chọn quân bạn cầm (X hoặc O). Khi đến lượt bạn, bấm thẳng vào ô vàng gợi ý (hoặc nút <em>Đánh nước #1</em>). Khi đối thủ đánh, bấm vào ô đối thủ vừa đi để nhận ngay nước đáp trả tối ưu.
-        </p>
-      </aside>
     </div>
-  </div>
+  </header>
+
+  <main id="board-main" class="wrap workspace">
+    <!-- Left Column: 15x15 Board -->
+    <section class="board-column" aria-label="Bàn cờ Caro 15×15">
+      <div class="status-strip" id="turn-banner" aria-live="polite">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text" class="status-text">Lượt của bạn (X) — Đang tính gợi ý...</span>
+        <span class="move-counter" id="move-counter">Nước: 0</span>
+      </div>
+
+      <div class="board-surface">
+        <div class="coord-corner" aria-hidden="true"></div>
+        <div id="col-headers" class="col-headers" aria-hidden="true"></div>
+        <div id="row-headers" class="row-headers" aria-hidden="true"></div>
+        <div id="board" class="board-15" role="grid" aria-label="Bàn cờ Caro 15×15"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Unified Analysis & Controls Rail -->
+    <aside class="rail" aria-label="Phân tích và điều khiển">
+      <!-- Analysis Block -->
+      <section class="panel" aria-label="Gợi ý nước đi">
+        <div class="panel-head">
+          <h2 class="panel-title">Gợi ý nước đi</h2>
+          <span id="verdict-badge" class="verdict-badge neutral">Sẵn sàng</span>
+        </div>
+
+        <div id="primary-hint-box" class="primary-hint">
+          <div class="coord-readout">
+            <span class="coord-caption">Đề xuất #1</span>
+            <span id="best-coord" class="coord-value">H8</span>
+          </div>
+          <div class="hint-copy">
+            <p id="best-reason" class="hint-reason">Khai cuộc chiếm tâm H8 (mở 4 hướng tạo nước đôi)</p>
+            <p id="search-stats" class="hint-stats">VCF / VCT · PVS 15×15</p>
+          </div>
+        </div>
+
+        <div id="top-moves-list" class="top-moves-list" role="list"></div>
+
+        <div class="btn-row">
+          <button type="button" id="play-best-btn" class="btn btn--primary">
+            Đánh nước #1
+          </button>
+          <button type="button" id="analyze-btn" class="btn btn--secondary" title="Phân tích lại nước đi tốt nhất">
+            Phân tích lại
+          </button>
+        </div>
+      </section>
+
+      <!-- Controls Block -->
+      <section class="panel" aria-label="Thiết lập ván đấu">
+        <div class="field">
+          <span class="field-label">Cách nhập bàn cờ</span>
+          <div class="segmented" role="group" aria-label="Cách nhập bàn cờ">
+            <button type="button" class="seg-btn active" data-inputmode="alternate">Luân phiên (X → O)</button>
+            <button type="button" class="seg-btn" data-inputmode="manual">Tự đặt quân</button>
+          </div>
+        </div>
+
+        <div id="alternate-options" class="field-stack">
+          <div class="field">
+            <span class="field-label">Quân của bạn (X luôn đi trước)</span>
+            <div class="segmented" role="group" aria-label="Chọn quân của bạn">
+              <button type="button" class="seg-btn active" data-mymark="X">Tôi là X (Đỏ)</button>
+              <button type="button" class="seg-btn" data-mymark="O">Tôi là O (Xanh)</button>
+            </div>
+          </div>
+
+          <label class="check-row">
+            <span>Tự động gợi ý khi đến lượt tôi</span>
+            <input type="checkbox" id="auto-hint-toggle" checked />
+          </label>
+        </div>
+
+        <div id="manual-options" class="field-stack hidden">
+          <div class="field">
+            <span class="field-label">Công cụ đặt quân</span>
+            <div class="segmented" role="group" aria-label="Công cụ đặt quân">
+              <button type="button" class="seg-btn active" data-tool="X">Đặt X</button>
+              <button type="button" class="seg-btn" data-tool="O">Đặt O</button>
+              <button type="button" class="seg-btn" data-tool="erase">Xóa ô</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Phân tích cho bên</span>
+            <div class="segmented" role="group" aria-label="Chọn bên cần phân tích">
+              <button type="button" class="seg-btn active" data-hintfor="X">Lượt X (Đỏ)</button>
+              <button type="button" class="seg-btn" data-hintfor="O">Lượt O (Xanh)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Luật thắng 5 ô</span>
+          <div class="segmented" role="group" aria-label="Luật thắng">
+            <button type="button" class="seg-btn active" data-rule="freestyle">Caro tự do</button>
+            <button type="button" class="seg-btn" data-rule="block2">Chặn 2 đầu</button>
+          </div>
+        </div>
+
+        <div class="btn-row btn-row-foot">
+          <button type="button" id="undo-btn" class="btn btn--secondary" disabled>
+            Hoàn tác
+          </button>
+          <button type="button" id="reset-btn" class="btn btn--secondary btn--quiet-danger">
+            Ván mới
+          </button>
+        </div>
+      </section>
+
+      <p class="usage-note">
+        Đến lượt bạn, bấm trực tiếp vào ô tô vàng trên bàn hoặc nút <strong>Đánh nước #1</strong>. Đến lượt đối thủ, bấm vào ô đối thủ vừa đi để nhận ngay nước đáp trả.
+      </p>
+    </aside>
+  </main>
 
   <script src="script.js"></script>
 </body>
